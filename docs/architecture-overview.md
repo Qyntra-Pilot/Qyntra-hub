@@ -8,11 +8,11 @@
 flowchart TB
     Owner["Owner / decision maker<br/>(approves irreversible actions)"]
 
-    subgraph L4["Layer 4 Â· Low-cost transition infrastructure (synthetic demos only)"]
+    subgraph L4["Layer 4 · Low-cost transition infrastructure (synthetic demos only)"]
         Demo["Static pages, forms, demos"]
     end
 
-    subgraph L2["Layer 2 Â· Local orchestration"]
+    subgraph L2["Layer 2 · Local orchestration"]
         Intake["Mission intake"]
         Guard["Guardrail check"]
         Coord["Coordination"]
@@ -24,12 +24,12 @@ flowchart TB
         Guard -- "fails" --> Block["Blocked and logged"]
     end
 
-    subgraph L1["Layer 1 Â· Sovereign memory"]
+    subgraph L1["Layer 1 · Sovereign memory"]
         Mem["Plain-text knowledge base<br/>(Markdown / JSON, local version control)"]
     end
 
-    subgraph L3["Layer 3 Â· Governance and security boundaries"]
-        Gov["On-premise sovereignty Â· zero trust Â· crypto-agility<br/>independent review Â· strict data segregation"]
+    subgraph L3["Layer 3 · Governance and security boundaries"]
+        Gov["On-premise sovereignty · zero trust · crypto-agility<br/>independent review · strict data segregation"]
     end
 
     Audit["Hash-chained audit log (SHA-256)"]
@@ -48,20 +48,20 @@ flowchart TB
 
 ## The four layers
 
-### Layer 1 â€” Sovereign memory
+### Layer 1 — Sovereign memory
 The long-term knowledge of the office: decisions, missions, results and documentation kept as plain Markdown and JSON files under local version control. Because the format is plain text, the knowledge can move between tools and models without lock-in, and the owner keeps the master copy and backups.
 
-### Layer 2 â€” Local orchestration
+### Layer 2 — Local orchestration
 The coordination layer. It receives a mission envelope, checks it against guardrails, and routes it through four bounded stages:
 
-1. **Coordination** â€” clarifies scope, limits and expected deliverables.
-2. **Specialist** â€” produces the deliverable within the mission limits.
-3. **Verification** â€” an independent role reviews the deliverable.
-4. **Repository** â€” records the approved result and issues an audit receipt.
+1. **Coordination** — clarifies scope, limits and expected deliverables.
+2. **Specialist** — produces the deliverable within the mission limits.
+3. **Verification** — an independent role reviews the deliverable.
+4. **Repository** — records the approved result and issues an audit receipt.
 
 Missions that fail a guardrail are blocked and logged.
 
-### Layer 3 â€” Governance and security boundaries
+### Layer 3 — Governance and security boundaries
 The rules every other layer must respect:
 
 - **On-premise sovereignty** for production and sensitive workloads.
@@ -71,7 +71,7 @@ The rules every other layer must respect:
 - **Open, auditable co-creation** with public institutions, academia, companies and communities.
 - **Strict data segregation** between personal, third-party and organisational contexts.
 
-### Layer 4 â€” Low-cost transition infrastructure
+### Layer 4 — Low-cost transition infrastructure
 Optional free-tier or static services that can host demos, forms or public pages. They are used **only** with synthetic data and never as the system of record.
 
 ## Bounded missions
