@@ -1,91 +1,313 @@
-# Architecture overview (conceptual)
-
-> Synthetic showcase. High-level concepts only; no implementation details.
-
-## Diagram
-
-```mermaid
-flowchart TB
-    Owner["Owner / decision maker<br/>(approves irreversible actions)"]
-
-    subgraph L4["Layer 4 Â· Low-cost transition infrastructure (synthetic demos only)"]
-        Demo["Static pages, forms, demos"]
-    end
-
-    subgraph L2["Layer 2 Â· Local orchestration"]
-        Intake["Mission intake"]
-        Guard["Guardrail check"]
-        Coord["Coordination"]
-        Spec["Specialist"]
-        Verif["Independent verification"]
-        Repo["Repository / record"]
-        Intake --> Guard
-        Guard -- "passes" --> Coord --> Spec --> Verif --> Repo
-        Guard -- "fails" --> Block["Blocked and logged"]
-    end
-
-    subgraph L1["Layer 1 Â· Sovereign memory"]
-        Mem["Plain-text knowledge base<br/>(Markdown / JSON, local version control)"]
-    end
-
-    subgraph L3["Layer 3 Â· Governance and security boundaries"]
-        Gov["On-premise sovereignty Â· zero trust Â· crypto-agility<br/>independent review Â· strict data segregation"]
-    end
-
-    Audit["Hash-chained audit log (SHA-256)"]
-
-    Owner --> Intake
-    Owner -. approves .-> Guard
-    Repo --> Mem
-    Coord --> Audit
-    Spec --> Audit
-    Verif --> Audit
-    Repo --> Audit
-    Gov -. constrains .-> L2
-    Gov -. constrains .-> L4
-    L4 -. "reads only approved, synthetic outputs" .-> Mem
-```
-
-## The four layers
-
-### Layer 1 â€” Sovereign memory
-The long-term knowledge of the office: decisions, missions, results and documentation kept as plain Markdown and JSON files under local version control. Because the format is plain text, the knowledge can move between tools and models without lock-in, and the owner keeps the master copy and backups.
-
-### Layer 2 â€” Local orchestration
-The coordination layer. It receives a mission envelope, checks it against guardrails, and routes it through four bounded stages:
-
-1. **Coordination** â€” clarifies scope, limits and expected deliverables.
-2. **Specialist** â€” produces the deliverable within the mission limits.
-3. **Verification** â€” an independent role reviews the deliverable.
-4. **Repository** â€” records the approved result and issues an audit receipt.
-
-Missions that fail a guardrail are blocked and logged.
-
-### Layer 3 â€” Governance and security boundaries
-The rules every other layer must respect:
-
-- **On-premise sovereignty** for production and sensitive workloads.
-- **Zero trust**: sensitive data is not sent to external models; keys stay in the owner's custody.
-- **Crypto-agility**: readiness to adopt standardised post-quantum algorithms (for example NIST ML-KEM and ML-DSA) and strong encryption at rest.
-- **Verifiable traceability**: every decision and deliverable is versioned, hashed and independently reviewed.
-- **Open, auditable co-creation** with public institutions, academia, companies and communities.
-- **Strict data segregation** between personal, third-party and organisational contexts.
-
-### Layer 4 â€” Low-cost transition infrastructure
-Optional free-tier or static services that can host demos, forms or public pages. They are used **only** with synthetic data and never as the system of record.
-
-## Bounded missions
-
-A bounded mission declares:
-
-- a clear objective and deliverables,
-- limits (maximum steps, time budget, zero unapproved spend),
-- the data class (synthetic by default),
-- actions that require owner approval,
-- stop conditions.
-
-This keeps agents productive without unbounded loops or unauthorised side effects.
-
-## Audit receipt
-
-At the end of a mission, the repository stage issues a receipt listing produced artifacts with their SHA-256 digests, the verification outcome, and the head of the hash-chained audit log. Anyone holding the artifacts can recompute the hashes and detect tampering.
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/qyntra/bounded-mission-protocol.schema.json",
+  "title": "QYNTRA Bounded Mission Protocol (synthetic specification)",
+  "description": "Generic, synthetic specification of the envelope exchanged between agents for a bounded mission and of the audit receipt returned at the end. Illustrative only; it does not describe any internal implementation.",
+  "$ref": "#/$defs/message",
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "role": {
+      "type": "string",
+      "enum": [
+        "owner",
+        "coordinator",
+        "specialist",
+        "verifier",
+        "repository"
+      ]
+    },
+    "missionEnvelope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "mission_id",
+        "objective",
+        "data_class",
+        "limits",
+        "stages"
+      ],
+      "properties": {
+        "schema_version": {
+          "type": "string",
+          "const": "0.1-draft"
+        },
+        "mission_id": {
+          "type": "string",
+          "pattern": "^SYN-[A-Z0-9-]+$",
+          "description": "Synthetic mission identifier."
+        },
+        "objective": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "deliverables": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "data_class": {
+          "type": "string",
+          "enum": [
+            "synthetic"
+          ],
+          "description": "Showcase missions use synthetic data only."
+        },
+        "requested_by": {
+          "$ref": "#/$defs/role"
+        },
+        "limits": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "max_steps",
+            "max_spend",
+            "stop_conditions"
+          ],
+          "properties": {
+            "max_steps": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "time_budget_minutes": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "max_spend": {
+              "type": "number",
+              "const": 0,
+              "description": "No spending without explicit owner approval."
+            },
+            "stop_conditions": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "actions_requiring_approval": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "spend",
+              "publish",
+              "deploy",
+              "send_external_message",
+              "modify_account",
+              "delete"
+            ]
+          }
+        },
+        "approval": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "required": {
+              "type": "boolean"
+            },
+            "granted": {
+              "type": "boolean"
+            },
+            "granted_by": {
+              "$ref": "#/$defs/role"
+            }
+          }
+        },
+        "stages": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "prefixItems": [
+            {
+              "const": "coordination"
+            },
+            {
+              "const": "specialist"
+            },
+            {
+              "const": "verification"
+            },
+            {
+              "const": "repository"
+            }
+          ],
+          "items": false
+        }
+      }
+    },
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "sha256"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "media_type": {
+          "type": "string"
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha256"
+        }
+      }
+    },
+    "auditEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "seq",
+        "actor_role",
+        "event",
+        "prev_hash",
+        "hash"
+      ],
+      "properties": {
+        "seq": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "id": {
+          "type": "string"
+        },
+        "actor_role": {
+          "$ref": "#/$defs/role"
+        },
+        "event": {
+          "type": "string"
+        },
+        "payload": {
+          "type": "object"
+        },
+        "prev_hash": {
+          "$ref": "#/$defs/sha256"
+        },
+        "hash": {
+          "$ref": "#/$defs/sha256"
+        }
+      }
+    },
+    "auditReceipt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "mission_id",
+        "status",
+        "artifacts",
+        "audit_head_hash"
+      ],
+      "properties": {
+        "schema_version": {
+          "type": "string",
+          "const": "0.1-draft"
+        },
+        "mission_id": {
+          "type": "string",
+          "pattern": "^SYN-[A-Z0-9-]+$"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "completed",
+            "blocked",
+            "failed"
+          ]
+        },
+        "block_reasons": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "verification": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "verified_by": {
+              "$ref": "#/$defs/role"
+            },
+            "outcome": {
+              "type": "string",
+              "enum": [
+                "pass",
+                "fail",
+                "not_run"
+              ]
+            }
+          }
+        },
+        "artifacts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/artifact"
+          }
+        },
+        "audit_head_hash": {
+          "$ref": "#/$defs/sha256"
+        },
+        "synthetic": {
+          "type": "boolean",
+          "const": true
+        }
+      }
+    },
+    "message": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/missionEnvelope"
+        },
+        {
+          "$ref": "#/$defs/auditReceipt"
+        }
+      ]
+    }
+  },
+  "examples": [
+    {
+      "schema_version": "0.1-draft",
+      "mission_id": "SYN-MIS-0001",
+      "objective": "Produce a synthetic summary report and verify it independently.",
+      "deliverables": [
+        "draft-report.md"
+      ],
+      "data_class": "synthetic",
+      "requested_by": "owner",
+      "limits": {
+        "max_steps": 10,
+        "time_budget_minutes": 30,
+        "max_spend": 0,
+        "stop_conditions": [
+          "deliverable verified",
+          "step limit reached",
+          "guardrail violation"
+        ]
+      },
+      "actions_requiring_approval": [
+        "publish",
+        "spend"
+      ],
+      "approval": {
+        "required": false,
+        "granted": false
+      },
+      "stages": [
+        "coordination",
+        "specialist",
+        "verification",
+        "repository"
+      ]
+    }
+  ]
+}
