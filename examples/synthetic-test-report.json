@@ -1,0 +1,130 @@
+{
+  "synthetic": true,
+  "notice": "SYNTHETIC SAMPLE. All identifiers, artifacts and hashes in this file are illustrative and were generated from synthetic data. They do not come from any real deployment.",
+  "report_id": "SYN-REPORT-0001",
+  "generated_at": "2026-12-23T23:59:00-05:00",
+  "mission_id": "SYN-MIS-0001",
+  "environment": "local",
+  "summary": {
+    "checks_total": 9,
+    "checks_passed": 9,
+    "checks_failed": 0,
+    "status": "pass"
+  },
+  "checks": [
+    {
+      "id": "CHK-01",
+      "description": "Mission envelope validates against the bounded-mission schema",
+      "result": "pass"
+    },
+    {
+      "id": "CHK-02",
+      "description": "Mission declares synthetic data only",
+      "result": "pass"
+    },
+    {
+      "id": "CHK-03",
+      "description": "Mission declares bounded limits (steps, time, zero spend)",
+      "result": "pass"
+    },
+    {
+      "id": "CHK-04",
+      "description": "Mission without approval token is blocked before any stage runs",
+      "result": "pass"
+    },
+    {
+      "id": "CHK-05",
+      "description": "Stages execute in order: coordination, specialist, verification, repository",
+      "result": "pass"
+    },
+    {
+      "id": "CHK-06",
+      "description": "Verification is performed by a role distinct from the producer",
+      "result": "pass"
+    },
+    {
+      "id": "CHK-07",
+      "description": "Every artifact carries a SHA-256 digest",
+      "result": "pass"
+    },
+    {
+      "id": "CHK-08",
+      "description": "Audit hash chain verifies from genesis to head",
+      "result": "pass"
+    },
+    {
+      "id": "CHK-09",
+      "description": "A tampered artifact is detected by the audit chain",
+      "result": "pass"
+    }
+  ],
+  "audit_chain": {
+    "algorithm": "SHA-256",
+    "hash_formula": "hash_n = SHA-256(hash_(n-1) || canonical_json(entry_n without hashes))",
+    "genesis_prev_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+    "head_hash": "dd33798444ce425d96671f559cc97a6b50f7661a74e46427c39639efd1328802",
+    "entries": [
+      {
+        "seq": 1,
+        "id": "audit.0001",
+        "actor_role": "coordinator",
+        "event": "mission.accepted",
+        "payload": {
+          "mission_id": "SYN-MIS-0001",
+          "data_class": "synthetic"
+        },
+        "prev_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+        "hash": "f68e6c65e396733f9ced10bc4ab91379493d4e18b9af91ba018e3561a093f931"
+      },
+      {
+        "seq": 2,
+        "id": "audit.0002",
+        "actor_role": "coordinator",
+        "event": "guardrails.passed",
+        "payload": {
+          "checks": [
+            "synthetic_only",
+            "bounded",
+            "zero_spend"
+          ]
+        },
+        "prev_hash": "f68e6c65e396733f9ced10bc4ab91379493d4e18b9af91ba018e3561a093f931",
+        "hash": "82f5876bb1cd9f79a7466e454f1ab6973585f6c63e189fd393215de576b40a54"
+      },
+      {
+        "seq": 3,
+        "id": "audit.0003",
+        "actor_role": "specialist",
+        "event": "artifact.produced",
+        "payload": {
+          "artifact": "draft-report.md"
+        },
+        "prev_hash": "82f5876bb1cd9f79a7466e454f1ab6973585f6c63e189fd393215de576b40a54",
+        "hash": "8541704326a4a9ae91777e2f5c078ff2abb55dab2ca8a789d6cca9f40f3415bf"
+      },
+      {
+        "seq": 4,
+        "id": "audit.0004",
+        "actor_role": "verifier",
+        "event": "verification.passed",
+        "payload": {
+          "artifact": "draft-report.md"
+        },
+        "prev_hash": "8541704326a4a9ae91777e2f5c078ff2abb55dab2ca8a789d6cca9f40f3415bf",
+        "hash": "f00915b9e808d489e8f0f00ba3cbf69382f888865a910cc275c80f2849a12db1"
+      },
+      {
+        "seq": 5,
+        "id": "audit.0005",
+        "actor_role": "repository",
+        "event": "receipt.sealed",
+        "payload": {
+          "checks_passed": 9,
+          "checks_total": 9
+        },
+        "prev_hash": "f00915b9e808d489e8f0f00ba3cbf69382f888865a910cc275c80f2849a12db1",
+        "hash": "dd33798444ce425d96671f559cc97a6b50f7661a74e46427c39639efd1328802"
+      }
+    ]
+  }
+}
